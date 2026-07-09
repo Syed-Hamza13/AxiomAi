@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import api from "./api/axios";
+import { useEffect } from "react";
 
 
 
@@ -11,6 +13,29 @@ import SignupPage from "./pages/auth/SignupPage";
 import DashboardPage from "./pages/dashboard/DashboardPage";
 
 function App() {
+
+  useEffect(() => {
+
+        const checkBackend = async () => {
+
+            try {
+
+                const response = await api.get("/health");
+
+                console.log(response.data);
+
+            } catch (error) {
+
+                console.log(error);
+
+            }
+
+        };
+ 
+        checkBackend();
+
+    }, []);
+
   return (
     <BrowserRouter>
 
@@ -32,4 +57,4 @@ function App() {
   );
 }
 
-export default App;
+export default App; 
