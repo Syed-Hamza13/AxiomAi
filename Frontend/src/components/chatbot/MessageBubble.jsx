@@ -24,7 +24,7 @@ function MessageBubble({ message, sender }) {
     transition-colors
 
     ${
-      theme === "dark"
+      theme === "dark" 
         ? "bg-emerald-700 text-white"
         : "bg-emerald-100 text-emerald-900 border border-emerald-200"
     }
