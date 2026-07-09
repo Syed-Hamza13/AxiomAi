@@ -1,6 +1,10 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
+
+
 import ChatPage from "./pages/chatbot/ChatPage";
+
+import Home from "./pages/home/Home";
 
 import LoginPage from "./pages/auth/LoginPage";
 import SignupPage from "./pages/auth/SignupPage";
@@ -12,7 +16,9 @@ function App() {
 
       <Routes>
 
-        <Route path="/" element={<LoginPage />} />
+        <Route path="/" element={<Home />} />
+
+        <Route path="/login" element={<LoginPage />} />
 
         <Route path="/signup" element={<SignupPage />} />
 
