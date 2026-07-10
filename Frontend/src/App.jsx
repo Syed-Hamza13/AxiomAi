@@ -2,7 +2,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import api from "./api/axios";
 import { useEffect } from "react";
 
-
+import ProtectedRoute from "@/components/protected-route/ProtectedRoute";
+import PublicRoute from "@/components/protected-route/PublicRoute";
 
 import ChatPage from "./pages/chatbot/ChatPage";
 
@@ -13,48 +14,56 @@ import SignupPage from "./pages/auth/SignupPage";
 import DashboardPage from "./pages/dashboard/DashboardPage";
 
 function App() {
-
   useEffect(() => {
+    const checkBackend = async () => {
+      try {
+        const response = await api.get("/health");
 
-        const checkBackend = async () => {
+        console.log(response.data);
+      } catch (error) {
+        console.log(error);
+      }
+    };
 
-            try {
-
-                const response = await api.get("/health");
-
-                console.log(response.data);
-
-            } catch (error) {
-
-                console.log(error);
-
-            }
-
-        };
- 
-        checkBackend();
-
-    }, []);
+    checkBackend();
+  }, []);
 
   return (
     <BrowserRouter>
-
       <Routes>
-
         <Route path="/" element={<Home />} />
 
-        <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/login"
+          element={
+            <PublicRoute>
+              <LoginPage />
+            </PublicRoute>
+          }
+        />
 
-        <Route path="/signup" element={<SignupPage />} />
+        <Route
+          path="/signup"
+          element={
+            <PublicRoute>
+              <SignupPage />
+            </PublicRoute>
+          }
+        />
 
         <Route path="/chat" element={<ChatPage />} />
 
-        <Route path="/dashboard" element={<DashboardPage />} />
-
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
-
     </BrowserRouter>
   );
 }
 
-export default App; 
+export default App;
