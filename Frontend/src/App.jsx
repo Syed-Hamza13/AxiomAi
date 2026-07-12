@@ -55,7 +55,7 @@ function App() {
           }
         />
 
-        <Route path="/chat" element={<ChatPage />} />
+        <Route path="/chat/:slug" element={<ChatPage />} />
 
         <Route
           path="/dashboard"

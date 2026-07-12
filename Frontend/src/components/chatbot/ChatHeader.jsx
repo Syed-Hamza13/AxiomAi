@@ -1,8 +1,9 @@
 import ThemeToggle from "./ThemeToggle";
 
-function ChatHeader() {
+function ChatHeader({ chatbot }) {
   return (
-    <div className="
+    <div
+      className="
   h-[58px]
   flex
   items-center
@@ -16,14 +17,15 @@ function ChatHeader() {
 
   dark:border-zinc-800
   border-zinc-200
-">
+"
+    >
       <div>
         <h2 className="dark:text-white text-zinc-900 text-[15px] font-semibold leading-none">
-          Enterprise Policy Assistant
+          {chatbot?.chatbotName || "Loading..."}
         </h2>
 
         <p className="dark:text-zinc-500 text-zinc-600 text-[11px] mt-1">
-          Ask company policies and guidelines
+          {chatbot?.companyName || "Loading..."}
         </p>
       </div>
 
@@ -31,11 +33,13 @@ function ChatHeader() {
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
 
-          <span className="dark:text-zinc-500 text-zinc-600 text-xs">AI Online</span>
+          <span className="dark:text-zinc-500 text-zinc-600 text-xs">
+            AI Online
+          </span>
         </div>
 
         <ThemeToggle />
-      </div> 
+      </div>
     </div>
   );
 }
