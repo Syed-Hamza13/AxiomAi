@@ -1,7 +1,10 @@
 import { useEffect, useRef } from "react";
 import MessageBubble from "./MessageBubble";
 
-function ChatContainer({ messages = [] }) {
+function ChatContainer({
+  messages = [],
+  isSending = false,
+}) {
 
   const bottomRef = useRef(null);
 
@@ -25,6 +28,13 @@ function ChatContainer({ messages = [] }) {
             message={msg.message}
           />
         ))}
+
+        {isSending && (
+          <MessageBubble
+            sender="assistant"
+            loading
+          />
+        )}
 
         <div ref={bottomRef}></div>
 

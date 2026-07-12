@@ -23,6 +23,8 @@ function ChatPage() {
     },
   ]);
 
+  const [isSending, setIsSending] = useState(false);
+
   useEffect(() => {
     setNotFound(false);
 
@@ -47,22 +49,18 @@ function ChatPage() {
   const handleSend = async (text) => {
     const userMessage = {
       sender: "user",
-
       message: text,
     };
 
     setMessages((prev) => [...prev, userMessage]);
 
-    try {
-      const response = await sendMessage(
-        slug,
+    setIsSending(true);
 
-        text,
-      );
+    try {
+      const response = await sendMessage(slug, text);
 
       const aiResponse = {
         sender: "assistant",
-
         message: response.answer,
       };
 
@@ -70,11 +68,12 @@ function ChatPage() {
     } catch (error) {
       const aiResponse = {
         sender: "assistant",
-
         message: "Something went wrong.",
       };
 
       setMessages((prev) => [...prev, aiResponse]);
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -98,9 +97,15 @@ function ChatPage() {
     <div className="w-full h-screen dark:bg-zinc-950 bg-zinc-100 flex flex-col">
       <ChatHeader chatbot={chatbot} />
 
-      <ChatContainer messages={messages} />
+      <ChatContainer
+        messages={messages}
+        isSending={isSending}
+      />
 
-      <ChatInput onSend={handleSend} />
+      <ChatInput
+        onSend={handleSend}
+        isSending={isSending}
+      />
     </div>
   );
 }

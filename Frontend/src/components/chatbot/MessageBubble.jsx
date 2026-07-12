@@ -1,16 +1,38 @@
 import { useState } from "react";
 import { useTheme } from "next-themes";
 
-function MessageBubble({ message, sender }) {
+function MessageBubble({
+  message,
+  sender,
+  loading = false,
+}) {
   const { theme } = useTheme();
 
   const isUser = sender === "user";
 
   const [expanded, setExpanded] = useState(false);
 
-  const isLongMessage = message.length > 280;
+  if (loading) {
+    return (
+      <div className="w-full">
+        <div className="flex gap-2 px-1">
+          <div className="w-2 h-2 rounded-full bg-zinc-400 animate-bounce"></div>
+          <div
+            className="w-2 h-2 rounded-full bg-zinc-400 animate-bounce"
+            style={{ animationDelay: "150ms" }}
+          ></div>
+          <div
+            className="w-2 h-2 rounded-full bg-zinc-400 animate-bounce"
+            style={{ animationDelay: "300ms" }}
+          ></div>
+        </div>
+      </div>
+    );
+  }
 
   if (isUser) {
+    const isLongMessage = message.length > 280;
+
     return (
       <div className="w-full flex justify-end">
         <div

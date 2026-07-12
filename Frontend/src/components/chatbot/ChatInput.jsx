@@ -1,7 +1,10 @@
 import { Send } from "lucide-react";
 import { useRef, useState } from "react";
 
-function ChatInput({ onSend }) {
+function ChatInput({
+  onSend,
+  isSending,
+}) {
   const [input, setInput] = useState("");
 
   const textareaRef = useRef(null);
@@ -17,6 +20,8 @@ function ChatInput({ onSend }) {
   };
 
   const handleSend = () => {
+    if (isSending) return;
+
     if (!input.trim()) return;
 
     onSend(input);
@@ -61,6 +66,7 @@ function ChatInput({ onSend }) {
             onChange={handleInput}
             onKeyDown={handleKeyDown}
             placeholder="Ask about company policies..."
+            disabled={isSending}
             className="
               flex-1
               bg-transparent
@@ -78,6 +84,7 @@ text-zinc-900
 
           <button
             onClick={handleSend}
+            disabled={isSending}
             className="
               bg-blue-600
               hover:bg-blue-700
@@ -85,6 +92,8 @@ text-zinc-900
               p-2.5
               rounded-2xl
               self-end
+              disabled:opacity-50
+              disabled:cursor-not-allowed
             "
           >
             <Send size={18} color="white" />
