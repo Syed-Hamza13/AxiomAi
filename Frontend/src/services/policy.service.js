@@ -21,3 +21,15 @@ export const uploadPolicy = async (formData) => {
 
   return response.data;
 };
+
+export const deletePolicy = async (policyId) => {
+
+    const response = await api.delete(
+
+        `/policies/${policyId}`
+
+    );
+
+    return response.data;
+
+};

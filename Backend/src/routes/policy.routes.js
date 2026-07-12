@@ -6,39 +6,42 @@ import loadWorkspace from "../middleware/loadWorkspace.middleware.js";
 import upload from "../config/multer.js";
 
 import {
-
-    uploadPolicy,
-
-    getPolicies
-
+  uploadPolicy,
+  getPolicies,
+  deletePolicy,
 } from "../controllers/policy.controller.js";
 
 const router = express.Router();
 
 router.post(
+  "/upload",
 
-    "/upload",
+  authMiddleware,
 
-    authMiddleware,
+  loadWorkspace,
 
-    loadWorkspace,
+  upload.single("policy"),
 
-    upload.single("policy"),
-
-    uploadPolicy
-
+  uploadPolicy,
 );
 
 router.get(
+  "/",
 
-    "/",
+  authMiddleware,
 
-    authMiddleware,
+  loadWorkspace,
 
-    loadWorkspace,
-
-    getPolicies
-
+  getPolicies,
 );
 
+router.delete(
+  "/:policyId",
+
+  authMiddleware,
+
+  loadWorkspace,
+
+  deletePolicy,
+);
 export default router;

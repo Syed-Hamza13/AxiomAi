@@ -1,6 +1,10 @@
 import Policy from "../models/Policy.js";
 import processPolicy from "../services/document/processPolicy.js";
 
+import fs from "fs";
+
+import { getCollection } from "../services/vectordb/chroma.client.js";
+
 export const uploadPolicy = async (req, res) => {
 
     try {
@@ -96,6 +100,90 @@ export const getPolicies = async (req, res) => {
             success: false,
 
             message: "Internal Server Error"
+
+        });
+
+    }
+
+};
+
+export const deletePolicy = async (req, res) => {
+
+    try {
+
+        const { policyId } = req.params;
+
+        const policy = await Policy.findOne({
+
+            _id: policyId,
+
+            workspaceId: req.workspace._id,
+
+        });
+
+        if (!policy) {
+
+            return res.status(404).json({
+
+                success: false,
+
+                message: "Policy not found.",
+
+            });
+
+        }
+
+        // Delete Physical File
+
+        if (
+
+            policy.filePath &&
+
+            fs.existsSync(policy.filePath)
+
+        ) {
+
+            fs.unlinkSync(policy.filePath);
+
+        }
+
+        // Delete Chroma Chunks + Embeddings
+
+        const collection = await getCollection();
+
+        await collection.delete({
+
+            where: {
+
+                policyId: policy._id.toString(),
+
+            },
+
+        });
+
+        // Delete Mongo Record
+
+        await Policy.findByIdAndDelete(policy._id);
+
+        return res.status(200).json({
+
+            success: true,
+
+            message: "Policy deleted successfully.",
+
+        });
+
+    }
+
+    catch (error) {
+
+        console.error("Delete Policy Error:", error);
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: "Internal Server Error",
 
         });
 

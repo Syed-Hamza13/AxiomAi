@@ -6,7 +6,7 @@ import { uploadPolicy } from "@/services/policy.service";
 function UploadSection({ loadPolicies }) {
   const inputRef = useRef(null);
 
-  const [files, setFiles] = useState([]);
+  // const [files, setFiles] = useState([]);
 
   const [uploading, setUploading] = useState(false);
 
@@ -18,7 +18,7 @@ function UploadSection({ loadPolicies }) {
     try {
       const fileArray = Array.from(selectedFiles);
 
-      const uploadedFiles = [];
+      // const uploadedFiles = [];
 
       for (const file of fileArray) {
         const formData = new FormData();
@@ -27,18 +27,18 @@ function UploadSection({ loadPolicies }) {
 
         const response = await uploadPolicy(formData);
 
-        uploadedFiles.push({
-          id: response.policy._id,
+        // uploadedFiles.push({
+        //   id: response.policy._id,
 
-          name: response.policy.originalFileName,
+        //   name: response.policy.originalFileName,
 
-          size: (response.policy.fileSize / 1024).toFixed(2),
+        //   size: (response.policy.fileSize / 1024).toFixed(2),
 
-          status: response.policy.status,
-        });
+        //   status: response.policy.status,
+        // });
       }
 
-      setFiles((prev) => [...prev, ...uploadedFiles]);
+      // setFiles((prev) => [...prev, ...uploadedFiles]);
 
       await loadPolicies();
 
@@ -52,9 +52,9 @@ function UploadSection({ loadPolicies }) {
     }
   };
 
-  const handleRemove = (id) => {
-    setFiles((prev) => prev.filter((file) => file.id !== id));
-  };
+  // const handleRemove = (id) => {
+  //   setFiles((prev) => prev.filter((file) => file.id !== id));
+  // };
 
   return (
     <div
@@ -197,109 +197,7 @@ function UploadSection({ loadPolicies }) {
         </div>
       )}
 
-      {/* Uploaded Files */}
-
-      {files.length > 0 && (
-        <div className="mt-8 space-y-3">
-          <h3
-            className="
-            text-sm
-            font-medium
-
-            dark:text-zinc-300
-            text-zinc-700
-          "
-          >
-            Uploaded Documents
-          </h3>
-
-          {files.map((file) => (
-            <div
-              key={file.id}
-              className="
-                flex
-                items-center
-                justify-between
-
-                rounded-xl
-                border
-
-                dark:border-zinc-800
-                border-zinc-200
-
-                dark:bg-zinc-800
-                bg-zinc-50
-
-                p-4
-              "
-            >
-              <div className="flex items-center gap-3">
-                <FileText
-                  className="
-                  w-5
-                  h-5
-                  text-emerald-500
-                "
-                />
-
-                <div>
-                  <p
-                    className="
-                    text-sm
-                    font-medium
-
-                    dark:text-white
-                    text-zinc-900
-                  "
-                  >
-                    {file.name}
-                  </p>
-
-                  <p
-                    className="
-                    text-xs
-
-                    dark:text-zinc-400
-                    text-zinc-500
-                  "
-                  >
-                    {file.size} KB
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <span
-                  className="
-                  text-xs
-                  px-3
-                  py-1
-                  rounded-full
-
-                  bg-emerald-100
-                  text-emerald-700
-                "
-                >
-                  {file.status}
-                </span>
-
-                <button
-                  onClick={() => handleRemove(file.id)}
-                  className="
-                    dark:text-zinc-400
-                    text-zinc-500
-
-                    hover:text-red-500
-                    transition
-                  "
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      
     </div>
   );
 }
