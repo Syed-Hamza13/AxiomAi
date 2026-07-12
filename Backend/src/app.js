@@ -18,6 +18,7 @@ import chromaRoutes from "./routes/chroma.routes.js";
 
 import vectorRoutes from "./routes/vector.routes.js";
 
+import searchRoutes from "./routes/search.routes.js";
 
 
 
@@ -49,5 +50,6 @@ app.use("/api/chat", chatRoutes);
 app.use("/api/embedding", embeddingRoutes);
 app.use("/api/chroma", chromaRoutes);
 app.use("/api/vector", vectorRoutes);
+app.use("/api/search", searchRoutes);
 
 export default app;
