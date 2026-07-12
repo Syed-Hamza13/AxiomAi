@@ -19,7 +19,7 @@ function ChatPage() {
   const [messages, setMessages] = useState([
     {
       sender: "assistant",
-      message: "Hello. I can help you understand company policies and SOPs.",
+      message: "Hello. I can help you understand company policies and guidelines.",
     },
   ]);
 
