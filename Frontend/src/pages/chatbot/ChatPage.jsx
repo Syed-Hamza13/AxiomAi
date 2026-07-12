@@ -7,6 +7,8 @@ import ChatHeader from "../../components/chatbot/ChatHeader";
 import ChatContainer from "../../components/chatbot/ChatContainer";
 import ChatInput from "../../components/chatbot/ChatInput";
 
+import { sendMessage } from "@/services/chat.service";
+
 function ChatPage() {
   const { slug } = useParams();
 
@@ -29,6 +31,7 @@ function ChatPage() {
         const response = await getChatbot(slug);
 
         setChatbot(response.chatbot);
+        console.log("Chatbot loaded:", response.chatbot);
       } catch (error) {
         if (error.response?.status === 404) {
           setNotFound(true);
@@ -41,23 +44,38 @@ function ChatPage() {
     loadChatbot();
   }, [slug]);
 
-  const handleSend = (text) => {
+  const handleSend = async (text) => {
     const userMessage = {
       sender: "user",
+
       message: text,
     };
 
     setMessages((prev) => [...prev, userMessage]);
 
-    setTimeout(() => {
+    try {
+      const response = await sendMessage(
+        slug,
+
+        text,
+      );
+
       const aiResponse = {
         sender: "assistant",
-        message:
-          "According to company policy section 3.2, temporary employees require manager approval before overtime claims.",
+
+        message: response.answer,
       };
 
       setMessages((prev) => [...prev, aiResponse]);
-    }, 1200);
+    } catch (error) {
+      const aiResponse = {
+        sender: "assistant",
+
+        message: "Something went wrong.",
+      };
+
+      setMessages((prev) => [...prev, aiResponse]);
+    }
   };
 
   if (notFound) {

@@ -11,7 +11,7 @@ import {
 const router = express.Router();
 
 router.post("/setup", authMiddleware, setupWorkspace);
-
+ 
 router.get("/", authMiddleware, getWorkspace);
 
 router.put("/", authMiddleware, updateWorkspace);
