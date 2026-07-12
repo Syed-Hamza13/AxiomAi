@@ -6,9 +6,13 @@ import authRoutes from "./routes/auth.routes.js";
 
 import workspaceRoutes from "./routes/workspace.routes.js";
 
+import policyRoutes from "./routes/policy.routes.js";
+
 import chatbotRoutes from "./routes/chatbot.routes.js";
 
 import chatRoutes from "./routes/chat.routes.js";
+
+
 
 const app = express();
 
@@ -31,6 +35,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/workspace", workspaceRoutes);
+app.use("/api/policies", policyRoutes);
 app.use("/api/chatbot", chatbotRoutes);
 app.use("/api/chat", chatRoutes);
 

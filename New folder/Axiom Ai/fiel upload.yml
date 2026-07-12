@@ -1,0 +1,27 @@
+info:
+  name: fiel upload
+  type: http
+
+http:
+  method: POST
+  url: http://localhost:5000/api/policies/upload
+  body:
+    type: multipart-form
+    data:
+      - name: policy
+        type: file
+        value:
+          - d:\Hackathons\buildverse\AxiomAi\New folder\Axiom Ai\AiToolkit_6.docx
+        disabled: true
+      - name: policy
+        type: file
+        value:
+          - d:\Hackathons\buildverse\AxiomAi\New folder\Axiom Ai\AiToolkit_6.docx
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+​
