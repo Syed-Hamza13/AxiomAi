@@ -4,6 +4,7 @@ import { useEffect } from "react";
 
 import ProtectedRoute from "@/components/protected-route/ProtectedRoute";
 import PublicRoute from "@/components/protected-route/PublicRoute";
+import WorkspaceRoute from "@/components/protected-route/WorkspaceRoute";
 
 import ChatPage from "./pages/chatbot/ChatPage";
 
@@ -11,6 +12,9 @@ import Home from "./pages/home/Home";
 
 import LoginPage from "./pages/auth/LoginPage";
 import SignupPage from "./pages/auth/SignupPage";
+
+import OnboardingPage from "./pages/onboarding/OnboardingPage";
+
 import DashboardPage from "./pages/dashboard/DashboardPage";
 
 function App() {
@@ -57,7 +61,18 @@ function App() {
           path="/dashboard"
           element={
             <ProtectedRoute>
-              <DashboardPage />
+              <WorkspaceRoute>
+                <DashboardPage />
+              </WorkspaceRoute>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/onboarding"
+          element={
+            <ProtectedRoute>
+              <OnboardingPage />
             </ProtectedRoute>
           }
         />

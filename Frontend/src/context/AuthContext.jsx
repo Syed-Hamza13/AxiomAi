@@ -7,6 +7,8 @@ import {
   signup as signupService,
 } from "../services/auth.service";
 
+import { getWorkspace } from "../services/workspace.service";
+
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
@@ -14,16 +16,22 @@ export const AuthProvider = ({ children }) => {
 
   const [loading, setLoading] = useState(true);
 
+  const [workspace, setWorkspace] = useState(null);
+
   // Check Authentication
   const checkAuth = async () => {
     try {
       const response = await getCurrentCompany();
 
       setCompany(response.company);
+
+      await loadWorkspace();
     } catch (error) {
       console.error("Authentication Check Failed:", error);
 
       setCompany(null);
+
+      setWorkspace(null);
     } finally {
       setLoading(false);
     }
@@ -40,6 +48,8 @@ export const AuthProvider = ({ children }) => {
 
     setCompany(response.company);
 
+    await loadWorkspace();
+
     return response;
   };
 
@@ -48,6 +58,18 @@ export const AuthProvider = ({ children }) => {
     await logoutService();
 
     setCompany(null);
+    setWorkspace(null);
+  };
+
+  // load workspace
+  const loadWorkspace = async () => {
+    try {
+      const response = await getWorkspace();
+
+      setWorkspace(response.workspace);
+    } catch {
+      setWorkspace(null);
+    }
   };
 
   useEffect(() => {
@@ -63,6 +85,8 @@ export const AuthProvider = ({ children }) => {
         login,
         logout,
         checkAuth,
+        workspace,
+        loadWorkspace,
       }}
     >
       {children}

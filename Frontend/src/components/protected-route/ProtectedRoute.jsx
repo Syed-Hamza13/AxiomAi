@@ -3,24 +3,42 @@ import { useAuth } from "@/context/AuthContext";
 
 function ProtectedRoute({ children }) {
 
-    const { company, loading } = useAuth();
+    const {
+        company,
+        workspace,
+        loading,
+    } = useAuth();
 
-    // Jab tak auth check ho raha hai
     if (loading) {
+
         return (
+
             <div className="min-h-screen flex items-center justify-center">
+
                 Loading...
+
             </div>
+
         );
+
     }
 
-    // Login nahi hai
+    // Not Logged In
     if (!company) {
+
         return <Navigate to="/login" replace />;
+
     }
 
-    // Login hai
+    // Logged In but Workspace Not Created
+    if (!workspace) {
+
+        return <Navigate to="/onboarding" replace />;
+
+    }
+
     return children;
+
 }
 
 export default ProtectedRoute;
