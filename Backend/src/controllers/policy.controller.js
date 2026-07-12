@@ -1,4 +1,5 @@
 import Policy from "../models/Policy.js";
+import processPolicy from "../services/document/processPolicy.js";
 
 export const uploadPolicy = async (req, res) => {
 
@@ -34,11 +35,13 @@ export const uploadPolicy = async (req, res) => {
 
         });
 
+        processPolicy(policy._id);
+
         return res.status(201).json({
 
             success: true,
 
-            message: "Policy uploaded successfully.",
+            message: "Policy uploaded successfully.", 
 
             policy
 

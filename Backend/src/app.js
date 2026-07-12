@@ -12,6 +12,14 @@ import chatbotRoutes from "./routes/chatbot.routes.js";
 
 import chatRoutes from "./routes/chat.routes.js";
 
+import embeddingRoutes from "./routes/embedding.routes.js";
+
+import chromaRoutes from "./routes/chroma.routes.js";
+
+import vectorRoutes from "./routes/vector.routes.js";
+
+
+
 
 
 const app = express();
@@ -38,5 +46,8 @@ app.use("/api/workspace", workspaceRoutes);
 app.use("/api/policies", policyRoutes);
 app.use("/api/chatbot", chatbotRoutes);
 app.use("/api/chat", chatRoutes);
+app.use("/api/embedding", embeddingRoutes);
+app.use("/api/chroma", chromaRoutes);
+app.use("/api/vector", vectorRoutes);
 
 export default app;
