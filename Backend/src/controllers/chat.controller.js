@@ -1,7 +1,5 @@
 import Workspace from "../models/Workspace.js";
-
 import searchChunks from "../services/vectordb/chroma.search.js";
-// generateAnswer ke sath optimizeQuery ko bhi import kar liya
 import { generateAnswer, optimizeQuery } from "../services/llm/chat.service.js";
 
 export const sendMessage = async (req, res) => {
@@ -10,55 +8,53 @@ export const sendMessage = async (req, res) => {
     const { message } = req.body;
 
     if (!message || !message.trim()) {
-      return res.status(400).json({
-        success: false,
-        message: "Message is required.",
-      });
+      return res.status(400).json({ success: false, message: "Message is required." });
     }
 
-    const workspace = await Workspace.findOne({
-      chatbotSlug: slug,
-    });
-
+    const workspace = await Workspace.findOne({ chatbotSlug: slug });
     if (!workspace) {
-      return res.status(404).json({
-        success: false,
-        message: "Chatbot not found.",
-      });
+      return res.status(404).json({ success: false, message: "Chatbot not found." });
     }
 
-    // Step 1: Pehle Llama 3.2 se query ko expand aur optimize karwaya
+    // Step 1: Llama 3.2 se query ko optimize karwaya
     const optimizedQueryString = await optimizeQuery(message);
     
-    // Optional Debugging console logs, minor project me debug karne ke kaam aayega
-    console.log(`[RAG Pipeline] Original: "${message}" -> Optimized: "${optimizedQueryString}"`);
-
-    // Step 2: Optimized query ka use karke relevant chunks retrieve kiye
-    const searchResult = await searchChunks(
-      workspace._id,
-      optimizedQueryString, // <-- Ab original message ki jagah optimized string ja rahi hai
-      5
-    );
-
+    // Step 2: RAG Retrieval
+    const searchResult = await searchChunks(workspace._id, optimizedQueryString, 5);
     const context = searchResult.documents.join("\n\n");
 
-    // Step 3: Final Answer generation me original query pass karenge taaki context correct rahe
-    const answer = await generateAnswer(
-      context,
-      message
-    );
+    // SSE Headers for Streaming
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
 
-    return res.status(200).json({
-      success: true,
-      answer,
-      sources: searchResult.metadatas,
-    }); 
+    // Optional: Sources pehle bhej do (JSON.stringify karke event me)
+    // res.write(`event: sources\ndata: ${JSON.stringify(searchResult.metadatas)}\n\n`);
+
+    // Step 3: Stream Generate karo
+    const responseStream = await generateAnswer(context, message);
+
+    // Step 4: Stream read karke frontend ko bhejo
+    for await (const chunk of responseStream) {
+        if (chunk.message?.content) {
+             // data: ke format me bhejte hain SSE me
+             const textChunk = chunk.message.content;
+             // escape newlines so JSON.stringify is safer, ya simple text bhej do
+             res.write(`data: ${JSON.stringify({ text: textChunk })}\n\n`);
+        }
+    }
+
+    // Stream end marker
+    res.write("data: [DONE]\n\n");
+    res.end();
+    
   } catch (error) {
     console.error("Chat Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    // Agar stream shuru ho gayi hai aur error aata hai, toh aise handle karte hain:
+    if (!res.headersSent) {
+        return res.status(500).json({ success: false, message: "Internal Server Error" });
+    } else {
+        res.end();
+    }
   }
 };

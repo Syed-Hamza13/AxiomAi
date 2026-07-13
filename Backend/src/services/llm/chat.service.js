@@ -64,17 +64,19 @@ ${question}
 
 Detailed Explanation:`;
 
-    const response = await ollama.chat({
+    // stream: true flag add kiya hai
+    const responseStream = await ollama.chat({
         model: process.env.OLLAMA_CHAT_MODEL,
         messages: [
             {
                 role: "user",
                 content: prompt
             }
-        ]
+        ],
+        stream: true // <-- Yeh magic line hai!
     });
 
-    return response.message.content;
+    return responseStream;
 };
 
 export default generateAnswer;

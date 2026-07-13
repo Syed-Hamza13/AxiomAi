@@ -8,6 +8,7 @@ import ChatContainer from "../../components/chatbot/ChatContainer";
 import ChatInput from "../../components/chatbot/ChatInput";
 
 import { sendMessage } from "@/services/chat.service";
+import { sendMessageStream } from "@/services/chat.service";
 
 function ChatPage() {
   const { slug } = useParams();
@@ -19,7 +20,8 @@ function ChatPage() {
   const [messages, setMessages] = useState([
     {
       sender: "assistant",
-      message: "Hello. I can help you understand company policies and guidelines.",
+      message:
+        "Hello. I can help you understand company policies and guidelines.",
     },
   ]);
 
@@ -47,31 +49,39 @@ function ChatPage() {
   }, [slug]);
 
   const handleSend = async (text) => {
+    if (!text.trim()) return;
+
     const userMessage = {
       sender: "user",
       message: text,
     };
 
     setMessages((prev) => [...prev, userMessage]);
-
     setIsSending(true);
 
+    // AI ka placeholder message add karo (shuru me khali hoga)
+    setMessages((prev) => [...prev, { sender: "assistant", message: "" }]);
+
+    // Last message ka index pata kar lo taaki usi me append kar sakein
+    const botMessageIndex = messages.length + 1;
+
     try {
-      const response = await sendMessage(slug, text);
-
-      const aiResponse = {
-        sender: "assistant",
-        message: response.answer,
-      };
-
-      setMessages((prev) => [...prev, aiResponse]);
+      // Naya stream function use karenge
+      await sendMessageStream(slug, text, (newTextChunk) => {
+        setMessages((prevMessages) => {
+          const updatedMessages = [...prevMessages];
+          // Last message me new chunk add karte jao
+          updatedMessages[botMessageIndex].message += newTextChunk;
+          return updatedMessages;
+        });
+      });
     } catch (error) {
-      const aiResponse = {
-        sender: "assistant",
-        message: "Something went wrong.",
-      };
-
-      setMessages((prev) => [...prev, aiResponse]);
+      setMessages((prev) => {
+        const updatedMessages = [...prev];
+        updatedMessages[botMessageIndex].message =
+          "Sorry, something went wrong while connecting to the server.";
+        return updatedMessages;
+      });
     } finally {
       setIsSending(false);
     }
@@ -97,15 +107,9 @@ function ChatPage() {
     <div className="w-full h-screen dark:bg-zinc-950 bg-zinc-100 flex flex-col">
       <ChatHeader chatbot={chatbot} />
 
-      <ChatContainer
-        messages={messages}
-        isSending={isSending}
-      />
+      <ChatContainer messages={messages} isSending={isSending} />
 
-      <ChatInput
-        onSend={handleSend}
-        isSending={isSending}
-      />
+      <ChatInput onSend={handleSend} isSending={isSending} />
     </div>
   );
 }
