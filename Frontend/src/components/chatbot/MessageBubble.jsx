@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTheme } from "next-themes";
 import ReactMarkdown from "react-markdown"; // <-- Naya import formatting ke liye
+import remarkGfm from "remark-gfm";
 
 function MessageBubble({
   message,
@@ -105,6 +106,8 @@ function MessageBubble({
           dark:border-zinc-800
           border-zinc-200
           shadow-sm
+          whitespace-pre-wrap
+          break-words
           
           /* Tailwind Prose classes explicitly for structured document look */
           prose 
@@ -123,7 +126,7 @@ function MessageBubble({
           dark:prose-strong:text-blue-400
         `}
       >
-        <ReactMarkdown>{message}</ReactMarkdown>
+        <ReactMarkdown remarkPlugins={[remarkGfm]}>{message}</ReactMarkdown>
       </div>
     </div>
   );

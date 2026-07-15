@@ -56,30 +56,29 @@ function ChatPage() {
       message: text,
     };
 
-    setMessages((prev) => [...prev, userMessage]);
+    setMessages((prev) => [...prev, userMessage, { sender: "assistant", message: "" }]);
     setIsSending(true);
-
-    // AI ka placeholder message add karo (shuru me khali hoga)
-    setMessages((prev) => [...prev, { sender: "assistant", message: "" }]);
-
-    // Last message ka index pata kar lo taaki usi me append kar sakein
-    const botMessageIndex = messages.length + 1;
 
     try {
       // Naya stream function use karenge
       await sendMessageStream(slug, text, (newTextChunk) => {
         setMessages((prevMessages) => {
           const updatedMessages = [...prevMessages];
-          // Last message me new chunk add karte jao
-          updatedMessages[botMessageIndex].message += newTextChunk;
+          const lastIndex = updatedMessages.length - 1;
+          if (updatedMessages[lastIndex]?.sender === "assistant") {
+            updatedMessages[lastIndex].message = newTextChunk;
+          }
           return updatedMessages;
         });
       });
     } catch (error) {
       setMessages((prev) => {
         const updatedMessages = [...prev];
-        updatedMessages[botMessageIndex].message =
-          "Sorry, something went wrong while connecting to the server.";
+        const lastIndex = updatedMessages.length - 1;
+        if (updatedMessages[lastIndex]?.sender === "assistant") {
+          updatedMessages[lastIndex].message =
+            "Sorry, something went wrong while connecting to the server.";
+        }
         return updatedMessages;
       });
     } finally {

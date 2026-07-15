@@ -31,30 +31,33 @@ export const sendMessageStream = async (slug, message, onChunk) => {
         });
 
         const reader = response.body.getReader();
-        const decoder = new TextDecoder("utf-8");
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
 
         while (true) {
             const { done, value } = await reader.read();
             if (done) break;
-            
-            const chunk = decoder.decode(value, { stream: true });
-            
-            // SSE chunks generally "data: {...}\n\n" format me hote hain
-            const lines = chunk.split('\n');
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+
             for (const line of lines) {
-                if (line.startsWith('data: ')) {
-                    const dataStr = line.replace('data: ', '').trim();
-                    if (dataStr === '[DONE]') {
-                        return; // Stream khatam
+                const cleanedLine = line.trim();
+                if (!cleanedLine.startsWith('data: ')) continue;
+
+                const dataStr = cleanedLine.replace('data: ', '').trim();
+                if (dataStr === '[DONE]') {
+                    return;
+                }
+
+                try {
+                    const parsed = JSON.parse(dataStr);
+                    if (parsed.text) {
+                        onChunk(parsed.text);
                     }
-                    try {
-                        const parsed = JSON.parse(dataStr);
-                        if (parsed.text) {
-                            onChunk(parsed.text); // Har word frontend state me jayega
-                        }
-                    } catch (e) {
-                        // ignore malformed JSON 
-                    }
+                } catch (e) {
+                    // Ignore partial/malformed JSON from split chunks
                 }
             }
         }
